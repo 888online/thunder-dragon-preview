@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#071b3a">
+  <title>Thunder Reef — Fish Table Preview</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #eefaff; background: radial-gradient(ellipse at 50% 0%, #153969 0, #081a36 45%, #030b19 100%); }
+    .page { width: min(1280px, 100%); margin: 0 auto; padding: 18px clamp(10px, 2vw, 24px) 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 2px 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; font-size: 23px; background: linear-gradient(145deg,#35e3ed,#1969db); box-shadow: 0 0 24px #18d5ef66; }
+    h1 { font-size: clamp(17px, 2.4vw, 24px); margin: 0; letter-spacing: .04em; }
+    .subtitle { margin-top: 3px; color: #9dc9e7; font-size: 12px; }
+    .demo-badge { border: 1px solid #65d8e977; color: #9df9f3; background: #0a566744; border-radius: 999px; padding: 8px 12px; font-size: 11px; font-weight: 800; letter-spacing: .1em; white-space: nowrap; }
+    .board-wrap { position: relative; overflow: hidden; border: 1px solid #60daf566; border-radius: 18px; background: #05204a; box-shadow: 0 16px 70px #0009, 0 0 32px #20c9f022; }
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; cursor: crosshair; }
+    .hud { position: absolute; inset: 12px 14px auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px; }
+    .hud-card { background: #04142fc9; border: 1px solid #73d7ee55; backdrop-filter: blur(7px); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 18px #00152b66; }
+    .hud-label { color: #94c6e2; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .hud-value { margin-top: 2px; color: #fff3a8; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .right-hud { text-align: right; }
+    .controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .weapon-list { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    button { font: inherit; color: inherit; }
+    .weapon { min-height: 62px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border-radius: 13px; border: 1px solid #4d86ad88; background: linear-gradient(155deg,#123b60,#0a2342); cursor: pointer; transition: .15s ease; }
+    .weapon:hover { border-color: #75e9f4; transform: translateY(-1px); }
+    .weapon.active { border-color: #5cf4e8; background: linear-gradient(155deg,#126072,#10334e); box-shadow: 0 0 18px #36e5df35, inset 0 0 0 1px #5cf4e833; }
+    .weapon-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #061b33; font-size: 19px; }
+    .weapon-name { font-weight: 800; font-size: 13px; }
+    .weapon-cost { color: #a7d6e8; margin-top: 3px; font-size: 11px; }
+    .reset { height: 62px; padding: 0 16px; border: 1px solid #ffc96b88; border-radius: 13px; background: linear-gradient(145deg,#744722,#402c24); color: #ffe4a5; font-weight: 800; cursor: pointer; }
+    .reset:hover { filter: brightness(1.2); }
+    .help { margin: 10px 4px 0; color: #9ebcd2; font-size: 12px; display: flex; justify-content: space-between; gap: 10px; }
+    .help strong { color: #d3faff; }
+    @media (max-width: 650px) {
+      .page { padding: 10px 8px 18px; }
+      header { margin-bottom: 8px; }
+      .brand-mark { width: 35px; height: 35px; border-radius: 11px; }
+      .subtitle { font-size: 10px; }
+      .demo-badge { padding: 7px 8px; font-size: 9px; }
+      .board-wrap { border-radius: 12px; }
+      .hud { inset: 7px 7px auto; }
+      .hud-card { padding: 5px 8px; border-radius: 9px; }
+      .hud-label { font-size: 8px; }
+      .hud-value { font-size: 14px; }
+      .controls { align-items: stretch; gap: 6px; margin-top: 8px; }
+      .weapon-list { gap: 5px; }
+      .weapon { min-height: 56px; padding: 6px; gap: 5px; flex-direction: column; justify-content: center; text-align: center; }
+      .weapon-icon { display: none; }
+      .weapon-name { font-size: 10px; }
+      .weapon-cost { font-size: 9px; }
+      .reset { height: auto; padding: 0 9px; font-size: 10px; }
+      .help { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><div class="brand-mark">⚡</div><div><h1>THUNDER REEF</h1><div class="subtitle">Original fish-table arcade preview</div></div></div>
+      <div class="demo-badge">DEMO CREDITS · NO REAL MONEY</div>
+    </header>
+    <section class="board-wrap" aria-label="Fish table game board">
+      <canvas id="game" width="1280" height="720" aria-label="Underwater fish shooting game. Aim and hold to fire."></canvas>
+      <div class="hud">
+        <div class="hud-card"><div class="hud-label">Demo credits</div><div class="hud-value" id="credits">1,000</div></div>
+        <div class="hud-card right-hud"><div class="hud-label">Catch bonus</div><div class="hud-value" id="bonus">0</div></div>
+      </div>
+    </section>
+    <section class="controls" aria-label="Choose a weapon">
+      <div class="weapon-list">
+        <button class="weapon active" data-weapon="pulse"><span class="weapon-icon">🔹</span><span><div class="weapon-name">PULSE CANNON</div><div class="weapon-cost">5 credits / shot</div></span></button>
+        <button class="weapon" data-weapon="scatter"><span class="weapon-icon">✴️</span><span><div class="weapon-name">SCATTER SHOT</div><div class="weapon-cost">15 credits / burst</div></span></button>
+        <button class="weapon" data-weapon="lightning"><span class="weapon-icon">⚡</span><span><div class="weapon-name">ARC LIGHTNING</div><div class="weapon-cost">25 credits / blast</div></span></button>
+      </div>
+      <button class="reset" id="reset">↻ Reset demo</button>
+    </section>
+    <div class="help"><span><strong>Aim:</strong> point and hold / tap to fire · Keys 1–3 choose weapon</span><span>Original artwork · Single-player preview</span></div>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const creditEl = document.getElementById('credits');
+  const bonusEl = document.getElementById('bonus');
+  const W = 1280, H = 720;
+  const costs = { pulse: 5, scatter: 15, lightning: 25 };
+  const colors = ['#ffbd42','#52e5dc','#ff73a8','#a98bff','#ff7b4e','#7cdb83','#58a9ff'];
+  let dpr = 1, credits = 1000, bonus = 0, weapon = 'pulse', firing = false, lastShot = 0, lastTime = 0;
+  let pointer = { x: 640, y: 300 }, fish = [], shots = [], sparks = [], texts = [], bubbles = [], lightningUntil = 0;
+  const player = { x: 640, y: 666, angle: -Math.PI / 2 };
+  const dragon = { x: 1000, y: 190, hp: 100, maxHp: 100, hit: 0 };
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.width * 9 / 16 * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function makeFish(x, y, i) {
+    const size = 0.7 + Math.random() * 0.48;
+    return { x, y, baseY: y, speed: (24 + Math.random() * 42) * (Math.random() < .5 ? 1 : -1), size, color: colors[i % colors.length], phase: Math.random() * 6.28, hp: 1 + (size > 1 ? 1 : 0), reward: Math.round(12 + size * 24), alive: true, kind: i % 5 };
+  }
+  function seed() {
+    fish = Array.from({length: 15}, (_, i) => makeFish(Math.random() * W, 145 + Math.random() * 430, i));
+    bubbles = Array.from({length: 50}, () => ({ x: Math.random()*W, y: Math.random()*H, r: 1+Math.random()*5, speed: 10+Math.random()*25, a: .12+Math.random()*.24 }));
+  }
+  seed(); resize();
+
+  function setWeapon(next) {
+    weapon = next;
+    document.querySelectorAll('.weapon').forEach(b => b.classList.toggle('active', b.dataset.weapon === next));
+  }
+  document.querySelectorAll('.weapon').forEach(b => b.addEventListener('click', () => setWeapon(b.dataset.weapon)));
+  document.getElementById('reset').addEventListener('click', () => { credits = 1000; bonus = 0; dragon.hp = dragon.maxHp; shots = []; sparks = []; texts = []; updateHud(); });
+  function updateHud() { creditEl.textContent = credits.toLocaleString(); bonusEl.textContent = bonus.toLocaleString(); }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = (e.clientX-r.left) * W/r.width;
+    pointer.y = (e.clientY-r.top) * H/r.height;
+  }
+  canvas.addEventListener('pointermove', pos);
+  canvas.addEventListener('pointerdown', e => { pos(e); firing = true; canvas.setPointerCapture?.(e.pointerId); fire(performance.now()); });
+  window.addEventListener('pointerup', () => firing = false);
+  window.addEventListener('pointercancel', () => firing = false);
+  window.addEventListener('keydown', e => {
+    if (e.key === '1') setWeapon('pulse');
+    if (e.key === '2') setWeapon('scatter');
+    if (e.key === '3') setWeapon('lightning');
+    if (e.code === 'Space' && !e.repeat) { firing = true; fire(performance.now()); }
+  });
+  window.addEventListener('keyup', e => { if (e.code === 'Space') firing = false; });
+
+  function fire(now) {
+    if (now - lastShot < (weapon === 'lightning' ? 600 : weapon === 'scatter' ? 420 : 190)) return;
+    const cost = costs[weapon];
+    if (credits < cost) { toast('Not enough demo credits', pointer.x, pointer.y, '#ffd27c'); lastShot = now; return; }
+    credits -= cost; updateHud(); lastShot = now;
+    const dx = pointer.x-player.x, dy = pointer.y-player.y;
+    player.angle = Math.atan2(dy, dx);
+    if (weapon === 'lightning') {
+      lightningUntil = now + 190;
+      const target = closestTarget(pointer.x, pointer.y, 100);
+      if (target) hitTarget(target, 2, pointer.x, pointer.y);
+      else burst(pointer.x, pointer.y, '#76faff', 12);
+    } else if (weapon === 'scatter') {
+      for (let i=-1; i<=1; i++) addShot(player.angle + i*.13, '#ffdc72', 550, 1);
+    } else addShot(player.angle, '#70f8ff', 760, 1);
+  }
+  function addShot(angle, color, speed, damage) {
+    shots.push({ x: player.x + Math.cos(angle)*42, y: player.y + Math.sin(angle)*42, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, color, damage, life: 1.5 });
+  }
+  function closestTarget(x, y, range) {
+    let best = null, dist = range;
+    for (const f of fish) if (f.alive) { const d = Math.hypot(f.x-x, f.y-y); if (d < dist) { best=f; dist=d; } }
+    if (Math.hypot(dragon.x-x, dragon.y-y) < dist+20) best = dragon;
+    return best;
+  }
+  function hitTarget(target, damage, x, y) {
+    if (target === dragon) {
+      dragon.hp = Math.max(0, dragon.hp-damage*5); dragon.hit = performance.now()+160;
+      burst(dragon.x, dragon.y, '#98faff', 18);
+      if (dragon.hp <= 0) { const reward=250; credits += reward; bonus += reward; dragon.hp=dragon.maxHp; toast('STORM DRAGON +250',dragon.x,dragon.y,'#ffe889'); updateHud(); }
+      return;
+    }
+    target.hp -= damage;
+    burst(x, y, target.color, 12);
+    if (target.hp <= 0) { target.alive=false; credits += target.reward; bonus += target.reward; toast('+'+target.reward,target.x,target.y,'#fff09a'); updateHud(); setTimeout(() => { const i=fish.indexOf(target); if(i>=0) fish[i]=makeFish(Math.random()<.5?-60:W+60,120+Math.random()*450,Math.floor(Math.random()*colors.length)); }, 900); }
+  }
+  function burst(x,y,color,n=8) { for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=35+Math.random()*190; sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.55,color,r:2+Math.random()*4}); } }
+  function toast(text,x,y,color) { texts.push({text,x,y,life:1,color}); }
+
+  function drawBackground(t, dt) {
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#08285a');g.addColorStop(.42,'#08789a');g.addColorStop(1,'#042743');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const glow=ctx.createRadialGradient(650,80,10,650,80,620);glow.addColorStop(0,'#47efff44');glow.addColorStop(1,'#20dfff00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=.12;for(let i=0;i<8;i++){const x=((i*210+Math.sin(t*.0003+i)*45)%1500)-100;ctx.fillStyle='#b9ffff';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+45,0);ctx.lineTo(x+230,560);ctx.lineTo(x+130,560);ctx.closePath();ctx.fill();}ctx.restore();
+    for(const b of bubbles){b.y-=b.speed*dt;if(b.y<0){b.y=H+5;b.x=Math.random()*W;}ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.strokeStyle=`rgba(184,250,255,${b.a})`;ctx.lineWidth=1.5;ctx.stroke();}
+    // distant reef silhouettes
+    ctx.fillStyle='#073c55';ctx.beginPath();ctx.moveTo(0,630);for(let x=0;x<=W;x+=40)ctx.lineTo(x,610+Math.sin(x*.018)*19+Math.sin(x*.043)*9);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+    for(let i=0;i<10;i++){const x=(i*147+30)%W;const h=45+(i*29)%80;ctx.strokeStyle=i%2?'#17a894':'#1d91a5';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,665);ctx.quadraticCurveTo(x-15,635-h/2,x+Math.sin(t*.001+i)*15,665-h);ctx.stroke();}
+    ctx.fillStyle='#07344a';ctx.fillRect(0,690,W,30);
+  }
+  function drawFish(f,t) {
+    if(!f.alive)return;
+    const facing=f.speed>=0?1:-1; const bob=Math.sin(t*.003+f.phase)*8; const s=f.size;
+    ctx.save();ctx.translate(f.x,f.y+bob);ctx.scale(facing*s,s);
+    // tail
+    const wag=Math.sin(t*.014+f.phase)*9;
+    ctx.fillStyle=f.color;ctx.strokeStyle='#092b48';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-26,0);ctx.quadraticCurveTo(-52,-25+wag,-72,-34+wag);ctx.quadraticCurveTo(-63,0,-72,34+wag);ctx.quadraticCurveTo(-48,25, -26,0);ctx.fill();ctx.stroke();
+    // fins
+    ctx.fillStyle=shade(f.color,-22);ctx.beginPath();ctx.moveTo(-4,-17);ctx.quadraticCurveTo(8,-43,27,-29);ctx.lineTo(20,-10);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-8,18);ctx.quadraticCurveTo(14,42,27,27);ctx.lineTo(14,12);ctx.fill();ctx.stroke();
+    // body
+    ctx.fillStyle=f.color;ctx.beginPath();ctx.ellipse(0,0,42,25,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    const belly=ctx.createLinearGradient(0,0,0,25);belly.addColorStop(0,'#fff7d5aa');belly.addColorStop(1,'#fff7d500');ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(3,7,30,14,0,0,Math.PI);ctx.fill();
+    // original stripe pattern
+    ctx.strokeStyle='#ffffff77';ctx.lineWidth=5;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*13,-17);ctx.quadraticCurveTo(i*13+7,0,i*13,18);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(27,-7,7,0,7);ctx.fill();ctx.fillStyle='#09223b';ctx.beginPath();ctx.arc(29,-7,3.2,0,7);ctx.fill();
+    ctx.strokeStyle='#17334a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(38,5,7,.2,1.3);ctx.stroke();
+    ctx.restore();
+  }
+  function shade(hex, amount){const n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amount)),g=Math.max(0,Math.min(255,((n>>8)&255)+amount)),b=Math.max(0,Math.min(255,(n&255)+amount));return `rgb(${r},${g},${b})`;}
+
+  function drawDragon(t) {
+    const bob=Math.sin(t*.0014)*12, x=dragon.x, y=dragon.y+bob;
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*.0008)*.04);
+    // curling tail
+    ctx.strokeStyle='#174d91';ctx.lineWidth=30;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-70,35);ctx.bezierCurveTo(-155,70,-170,-55,-250,-30);ctx.stroke();
+    ctx.strokeStyle='#36c8e8';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-70,35);ctx.bezierCurveTo(-155,70,-170,-55,-250,-30);ctx.stroke();
+    // body
+    const body=ctx.createLinearGradient(-90,-45,60,55);body.addColorStop(0,'#6bf4ed');body.addColorStop(.5,'#2585d5');body.addColorStop(1,'#164995');
+    ctx.fillStyle=body;ctx.strokeStyle='#082f70';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(-22,8,105,47,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // fins and horns
+    ctx.fillStyle='#f0b74e';ctx.beginPath();ctx.moveTo(-72,-23);ctx.lineTo(-98,-88);ctx.lineTo(-34,-43);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-4,-37);ctx.lineTo(13,-91);ctx.lineTo(36,-38);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1f8eca';ctx.beginPath();ctx.moveTo(-46,31);ctx.quadraticCurveTo(-93,102,-7,49);ctx.closePath();ctx.fill();ctx.stroke();
+    // head and snout
+    ctx.fillStyle='#38c8e3';ctx.beginPath();ctx.ellipse(64,-5,62,47,.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#54d8e8';ctx.beginPath();ctx.ellipse(107,9,38,21,.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // whiskers
+    ctx.strokeStyle='#f7ce67';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(80,26);ctx.quadraticCurveTo(115,66,154,50);ctx.moveTo(72,29);ctx.quadraticCurveTo(101,77,132,72);ctx.stroke();
+    // eye
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(77,-16,13,0,7);ctx.fill();ctx.fillStyle='#102851';ctx.beginPath();ctx.arc(81,-16,6,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(83,-19,2,0,7);ctx.fill();
+    // glowing scales
+    ctx.fillStyle='#b6ffff';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-62+i*24,-5+Math.sin(i)*10,4,0,7);ctx.fill();}
+    ctx.restore();
+    // boss health bar
+    ctx.fillStyle='#03152dbb';ctx.fillRect(x-91,y+79,182,14);ctx.fillStyle='#742b57';ctx.fillRect(x-87,y+82,174,8);ctx.fillStyle='#41f4df';ctx.fillRect(x-87,y+82,174*(dragon.hp/dragon.maxHp),8);ctx.strokeStyle='#c2fbff';ctx.lineWidth=1;ctx.strokeRect(x-91,y+79,182,14);
+    ctx.fillStyle='#e7fcff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('STORM DRAGON',x,y+111);
+  }
+  function drawCannon() {
+    const a=player.angle;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(a);
+    ctx.shadowColor='#43eaf5';ctx.shadowBlur=15;ctx.fillStyle='#123e66';ctx.strokeStyle='#8feaff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(-7,-15,56,30,8);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+    const metal=ctx.createLinearGradient(0,-12,0,12);metal.addColorStop(0,'#b8ffff');metal.addColorStop(.45,'#4d9ac6');metal.addColorStop(1,'#17436e');ctx.fillStyle=metal;ctx.fillRect(0,-9,45,18);
+    ctx.fillStyle=weapon==='lightning'?'#ffcf55':weapon==='scatter'?'#ff8b67':'#61fff1';ctx.beginPath();ctx.arc(43,0,7,0,7);ctx.fill();
+    ctx.restore();ctx.fillStyle='#123e66';ctx.strokeStyle='#8feaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,29,Math.PI,0);ctx.lineTo(player.x+29,player.y+13);ctx.quadraticCurveTo(player.x,player.y+26,player.x-29,player.y+13);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  function update(dt,now) {
+    if(firing) fire(now);
+    for(const f of fish){if(!f.alive)continue;f.x+=f.speed*dt;f.y=f.baseY+Math.sin(now*.0018+f.phase)*16;if(f.x<-100)f.x=W+90;if(f.x>W+100)f.x=-90;}
+    for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;for(const f of fish){if(f.alive&&Math.hypot(s.x-f.x,s.y-f.y)<28*f.size){s.life=0;hitTarget(f,s.damage,s.x,s.y);break;}}if(Math.hypot(s.x-dragon.x,s.y-dragon.y)<75){s.life=0;hitTarget(dragon,s.damage,s.x,s.y);}}
+    shots=shots.filter(s=>s.life>0&&s.x>-50&&s.x<W+50&&s.y>-50&&s.y<H+50);
+    for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;}
+    sparks=sparks.filter(p=>p.life>0);
+    for(const x of texts){x.y-=28*dt;x.life-=dt;}texts=texts.filter(x=>x.life>0);
+  }
+  function render(now) {
+    const dt=Math.min(.04,(now-lastTime)/1000||0);lastTime=now;update(dt,now);drawBackground(now,dt);
+    fish.slice().sort((a,b)=>a.size-b.size).forEach(f=>drawFish(f,now));drawDragon(now);
+    // electric beam effect
+    if(now<lightningUntil){ctx.save();ctx.globalAlpha=Math.min(1,(lightningUntil-now)/90);ctx.shadowColor='#73faff';ctx.shadowBlur=22;ctx.strokeStyle='#e6ffff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(player.x,player.y-28);let x=player.x,y=player.y-28;for(let i=0;i<8;i++){const q=(i+1)/8;x=player.x+(pointer.x-player.x)*q+(Math.random()-.5)*24;y=player.y+(pointer.y-player.y)*q+(Math.random()-.5)*24;ctx.lineTo(x,y);}ctx.stroke();ctx.strokeStyle='#47dfff';ctx.lineWidth=18;ctx.globalAlpha*=.25;ctx.stroke();ctx.restore();}
+    for(const s of shots){ctx.save();ctx.shadowColor=s.color;ctx.shadowBlur=18;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.x,s.y,7,0,7);ctx.fill();ctx.restore();}
+    for(const p of sparks){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
+    for(const x of texts){ctx.globalAlpha=Math.min(1,x.life);ctx.fillStyle=x.color;ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.shadowColor='#09213d';ctx.shadowBlur=5;ctx.fillText(x.text,x.x,x.y);}ctx.globalAlpha=1;ctx.shadowBlur=0;
+    drawCannon();
+    // reticle
+    ctx.strokeStyle='#d9ffffbb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(pointer.x,pointer.y,13,0,7);ctx.moveTo(pointer.x-21,pointer.y);ctx.lineTo(pointer.x-8,pointer.y);ctx.moveTo(pointer.x+8,pointer.y);ctx.lineTo(pointer.x+21,pointer.y);ctx.moveTo(pointer.x,pointer.y-21);ctx.lineTo(pointer.x,pointer.y-8);ctx.moveTo(pointer.x,pointer.y+8);ctx.lineTo(pointer.x,pointer.y+21);ctx.stroke();
+    requestAnimationFrame(render);
+  }
+  updateHud();requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
